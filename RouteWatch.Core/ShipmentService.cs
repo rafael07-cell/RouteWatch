@@ -37,7 +37,7 @@ public sealed class ShipmentService(HttpClient http, DbContextOptions<ShipmentDb
         response.EnsureSuccessStatusCode();
         ApiResponse? payload;
         try { payload = await response.Content.ReadFromJsonAsync<ApiResponse>(cancellationToken); }
-        catch (JsonException) { return 0; }
+        catch (JsonException) { throw new InvalidDataException("The service returned data that is not valid JSON."); }
         if (payload?.BranchCode != branch || payload.Shipments is null)
             throw new InvalidDataException("The response does not match the requested branch.");
         var unique = new HashSet<string>(StringComparer.Ordinal);
