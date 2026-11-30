@@ -51,10 +51,17 @@ public sealed class ShipmentService(HttpClient http, DbContextOptions<ShipmentDb
         }
         await using var db = new ShipmentDb(database);
         await using var tx = await db.Database.BeginTransactionAsync(cancellationToken);
+        var existing = new Dictionary<string, Shipment>(StringComparer.Ordinal);
+        foreach (var row in await db.Shipments.Where(s => s.BranchCode == branch).ToListAsync(cancellationToken))
+            existing.TryAdd(row.TrackingNumber, row);
         foreach (var item in payload.Shipments)
         {
-            var saved = new Shipment { BranchCode = branch, TrackingNumber = item.TrackingNumber! };
-            db.Shipments.Add(saved);
+            if (!existing.TryGetValue(item.TrackingNumber!, out var saved))
+            {
+                saved = new Shipment { BranchCode = branch, TrackingNumber = item.TrackingNumber! };
+                db.Shipments.Add(saved);
+            }
+            
             saved.Origin = item.Origin!; saved.Destination = item.Destination!;
             saved.Status = item.Status!; saved.LastUpdatedUtc = item.LastUpdatedUtc!.Value;
         }
