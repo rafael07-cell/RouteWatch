@@ -17,7 +17,8 @@ public static class ShipmentReports
             all.Count(s => s.Status == "Delivered"), all.Count(s => s.Status == "Exception"));
     }
 
-    private static string Escape(string value) => value;
+    private static string Escape(string value) =>
+        value.IndexOfAny(new[] { ',', '"', '\r', '\n' }) >= 0 ? "\"" + value.Replace("\"", "\"\"") + "\"" : value;
 
     public static string Csv(IEnumerable<Shipment> displayed)
     {
