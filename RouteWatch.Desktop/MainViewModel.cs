@@ -63,7 +63,7 @@ public partial class MainViewModel : ObservableObject
     {
         IsBusy = true;
         try { var branch = BranchCode; await LoadStoredAsync(branch); Message = $"Showing saved records for {branch}."; }
-        catch (Exception e) { Message = $"Could not load saved records: {e.Message}"; }
+        catch (Exception e) { Message = $"Could not load saved records: {Describe(e)}"; }
         finally { IsBusy = false; }
     }
     private async Task RefreshAsync()
@@ -79,9 +79,23 @@ public partial class MainViewModel : ObservableObject
             await LoadStoredAsync(branch);
             Message = $"{(delayTest ? "Delay test" : "Refresh")} succeeded for {branch}: {count} received. Showing saved records.";
         }
-        catch (Exception e) { Message = $"Refresh failed: {e.Message} Showing previously saved records if available."; }
+        catch (Exception e) { Message = $"Refresh failed: {Describe(e)} Showing previously saved records if available."; }
         finally { IsBusy = false; }
     }
+    private static string Describe(Exception e) => e switch
+    {
+        ArgumentException => e.Message,
+        OperationCanceledException => "The service did not respond in time. Check that it is running, then try again.",
+        HttpRequestException { StatusCode: { } code } => $"The service returned an error (HTTP {(int)code}).",
+        HttpRequestException => "Could not reach the service. Check the address and that the service is running.",
+        System.Text.Json.JsonException => "The service replied, but the data could not be read.",
+        InvalidDataException => e.Message,
+        Microsoft.EntityFrameworkCore.DbUpdateException => "The shipments could not be saved to the local database.",
+        UnauthorizedAccessException => "RouteWatch is not allowed to write to that location. Choose another folder.",
+        IOException => "The file could not be written. It may be open in another program.",
+        _ => $"Something unexpected went wrong: {e.Message}"
+    };
+
     private async Task ExportAsync()
     {
         IsBusy = true;
@@ -94,7 +108,7 @@ public partial class MainViewModel : ObservableObject
             await File.WriteAllTextAsync(path, ShipmentReports.Csv(VisibleShipments));
             Message = $"Exported {VisibleShipments.Count} displayed shipments.";
         }
-        catch (Exception e) { Message = $"Export failed: {e.Message}"; }
+        catch (Exception e) { Message = $"Export failed: {Describe(e)}"; }
         finally { IsBusy = false; }
     }
 }
