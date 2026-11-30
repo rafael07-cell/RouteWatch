@@ -13,7 +13,7 @@ public static class ShipmentReports
     public static ShipmentSummary Summarize(IEnumerable<Shipment> branchShipments)
     {
         var all = branchShipments.ToList();
-        return new(all.Count, all.Count(s => s.Status == "Pending"), all.Count(s => s.Status == "Delivered"),
+        return new(all.Count, all.Count(s => s.Status == "Pending"), all.Count(s => s.Status == "InTransit"),
             all.Count(s => s.Status == "Delivered"), all.Count(s => s.Status == "Exception"));
     }
 
