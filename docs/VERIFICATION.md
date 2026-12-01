@@ -48,9 +48,9 @@ Each group of tests was committed while failing (red), then the code was fixed u
 | TC-04 fixed: unique index on branch + tracking number added to the database | 13 passed, 2 failed | `07_TC04_after-unique-index_13-passed_2-failed.png` |
 | TC-05 fixed: queries filter by the selected branch | 15 passed, 0 failed | `08_TC04-05_GREEN-after-branch-filter_15-passed_0-failed.png` |
 | TC-01 to TC-05 final, pushed (`624b4c0`) | 15 passed, 0 failed | `09_TC01-05_GREEN-final_15-passed_0-failed_and-push-624b4c0.png` |
-| TC-06 fixed: InTransit summary count (commit `f6220b0`, see section 6) | | |
-| TC-07 fixed: CSV escaping of commas and quotes (commit `92310c1`) | | |
-| Error-message tests (see 2.2) | 33 passed, 0 failed | |
+| TC-06 fixed: InTransit summary count (commit `f6220b0`, see section 6); TC-07 still failing | 27 passed, 3 failed | `11_TC07_still-red-after-summary-fix_27-passed_3-failed.png` |
+| TC-07 fixed: CSV escaping of commas and quotes (commit `92310c1`); TC-01 to TC-08 all pass | 30 passed, 0 failed | `12_TC01-08_GREEN-after-escape-fix_30-passed_0-failed.png` |
+| Error-message tests (see 2.2) | 33 passed, 0 failed | `14_ErrorMessages_GREEN-after-fix_33-passed_0-failed.png` |
 
 ### 2.2 Error-message defect (test first, then fix)
 
@@ -93,7 +93,32 @@ Each group of tests was committed while failing (red), then the code was fixed u
 
 Screenshots are stored in `docs/evidence/`.
 
-**Automated tests (TC-01 to TC-05):** files `01_...` to `09_...`, described in section 2.1.
+**Automated tests:** files `01_...` to `12_...` are described in section 2.1.
+
+| File | Shows |
+|---|---|
+| `13_ErrorMessages_RED-before-fix_31-passed_2-failed.png` | Error-message tests failing before the fix |
+| `14_ErrorMessages_GREEN-after-fix_33-passed_0-failed.png` | All 33 tests passing after the fix |
+
+**MA-01 (responsive external operations):**
+
+| File | Shows |
+|---|---|
+| `15_MA01_delay-test-in-progress_buttons-disabled_dropdown-open.png` | Loading state, buttons disabled, dropdown usable |
+| `16_MA01_delay-test-succeeded_5-received_cards-5-1-2-1-1.png` | Delay test completed with 5 records |
+| `16b_MA01_normal-refresh-succeeded_delay-box-cleared.png` | Normal refresh with the delay option cleared |
+| `17_MA01_service-stopped_friendly-message_saved-shipments-kept.png` | Friendly failure with saved records still shown |
+
+**MA-02 (published release):**
+
+| File | Shows |
+|---|---|
+| `18_MA02_publish-output-and-required-files.png` | Publish output and required files |
+| `19_MA02_runtime-bundled_includedFrameworks.png` | `includedFrameworks` match (the error at the bottom only means the app was not running yet) |
+| `20_MA02_published-exe-running_process-path-under-publish.png` | Process path inside `publish\win-x64` |
+| `21_MA02_refresh-succeeded_5-shipments.png` | Refresh from the published exe, 5 records |
+| `22_MA02_exported-csv-opened-in-notepad.png` | Exported CSV with correct escaping |
+| `23_MA02_configuration-change-BR-002.png` | Branch read from `appsettings.json` |
 
 **Git history (test-first workflow):**
 
@@ -104,19 +129,12 @@ Screenshots are stored in `docs/evidence/`.
 | `G3_tests-committed-first-1fc470a_while-red.png` | Tests committed while still failing |
 | `G4_unique-index-present-in-ShipmentDb.png` | Unique index in the database code |
 | `G5_commit-message-relabeled-8483a5d.png` | Commit message correction |
-
-**MA-02 (published release):**
-
-| File | Shows |
-|---|---|
-| `09-ma02-published-refresh.png` | Refresh from the published exe, 5 records |
-| `10-ma02-csv-export.png` | Exported CSV opened in Notepad |
-| `11-ma02-config-br002.png` | Branch read from `appsettings.json` |
-| `12-ma02-process-path.png` | Process path inside `publish\win-x64` |
+| `G7_escape-fix-92310c1-pushed.png` | CSV escaping fix pushed |
+| `G8_verification-record-note-7d3d310-pushed.png` | Commit-history note added to this record |
+| `G9_error-tests-committed-first-6b5bd3c_while-red.png` | Error-message tests committed while still failing |
 
 ## 5. Incomplete work and known issues
 
-- **Some screenshots not included.** The MA-01 screenshots and the red/green runs for TC-06 to TC-08 and the error-message tests were taken but are not in `docs/evidence`. Their results are written out in sections 2 and 3.
 
 - **Clean-machine test not performed.** No Windows x64 PC without .NET was available. The build is self-contained (`includedFrameworks` is present and `coreclr.dll` plus the native SQLite and graphics libraries are in the publish folder), so it should not need .NET installed, but this was not confirmed on such a machine.
 - **Package advisory warning.** Restore reports `NU1903` for `Tmds.DBus.Protocol` 0.20.0 (advisory GHSA-xrw6-gwf8-vvr9). It is pulled in by a dependency rather than referenced directly and was not updated in this activity. It does not affect the test results.
