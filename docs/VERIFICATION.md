@@ -1,6 +1,6 @@
 # RouteWatch - Test and Verification Record
 
-**Student:** Rafael Sofian O. Guipetacio, BSIT 3C
+**Students (pair):** Rafael Sofian O. Guipetacio and Deniel Bern M. Miasco, BSIT 3C
 **Course:** Desktop App Development - Laboratory Activities
 **Repository:** https://github.com/rafael07-cell/RouteWatch
 
@@ -146,4 +146,4 @@ Screenshots are stored in `docs/evidence/`.
 
 ## 7. Use of AI assistance
 
-I used Claude (Anthropic) as an assistant during this activity. It explained the test cases, suggested test code and the error-message fix, provided PowerShell scripts and commands, reviewed my screenshots, and drafted this record and the README. I ran every command, observed every result shown above, and reviewed and edited the final text myself. The results in this record come from my own test runs and manual checks.
+We used Claude (Anthropic) as an assistant during this activity. It explained the test cases, suggested test code and the error-message fix, provided PowerShell scripts and commands, reviewed our screenshots, and drafted this record and the README. We ran every command, observed every result shown above, and reviewed and edited the final text ourselves. The results in this record come from our own test runs and manual checks.
