@@ -33,7 +33,26 @@
 | Harness | Example test confirming the fake HTTP handler returns its configured reply | 1 | Pass |
 | **Total** | | **33** | **33 passed** |
 
-### 2.1 Error-message defect (test first, then fix)
+### 2.1 Defects found and fixed (test first, then fix)
+
+Each group of tests was committed while failing (red), then the code was fixed until they passed (green).
+
+| Step | Test result | Evidence |
+|---|---|---|
+| Starting project | 9 total, 1 passed, 8 skipped | `01_baseline_9-total_1-passed_8-skipped.png` |
+| TC-01 to TC-03 added, before any fix | 4 passed, 3 failed | `02_TC01-03_RED-before-fix_4-passed_3-failed.png` |
+| TC-02 fixed: unsuccessful HTTP status codes are now rejected | 6 passed, 1 failed | `03_TC02_after-HTTP-status-fix_6-passed_1-failed.png` |
+| TC-03 fixed: invalid JSON is now reported as a failure | 7 passed, 0 failed | `04_TC01-03_GREEN-after-JSON-fix_7-passed_0-failed_and-push.png` |
+| TC-04 and TC-05 added, before any fix | 7 passed, 8 failed | `05_TC04-05_RED-before-fix_7-passed_8-failed.png` |
+| TC-04 fixed: refresh updates existing rows instead of adding duplicates (upsert) | 12 passed, 3 failed | `06_TC04_after-upsert-fix_12-passed_3-failed.png` |
+| TC-04 fixed: unique index on branch + tracking number added to the database | 13 passed, 2 failed | `07_TC04_after-unique-index_13-passed_2-failed.png` |
+| TC-05 fixed: queries filter by the selected branch | 15 passed, 0 failed | `08_TC04-05_GREEN-after-branch-filter_15-passed_0-failed.png` |
+| TC-01 to TC-05 final, pushed (`624b4c0`) | 15 passed, 0 failed | `09_TC01-05_GREEN-final_15-passed_0-failed_and-push-624b4c0.png` |
+| TC-06 fixed: InTransit summary count (commit `f6220b0`, see section 6) | | |
+| TC-07 fixed: CSV escaping of commas and quotes (commit `92310c1`) | | |
+| Error-message tests (see 2.2) | 33 passed, 0 failed | |
+
+### 2.2 Error-message defect (test first, then fix)
 
 - **Before (commit `6b5bd3c`):** the error-message tests were added and committed while failing. Result: 33 total, 31 passed, 2 failed.
   - Unreachable service: the app showed the raw .NET text (`Refresh failed: connection refused ...`) instead of a friendly message.
@@ -74,22 +93,30 @@
 
 Screenshots are stored in `docs/evidence/`.
 
+**Automated tests (TC-01 to TC-05):** files `01_...` to `09_...`, described in section 2.1.
+
+**Git history (test-first workflow):**
+
 | File | Shows |
 |---|---|
-| `01-tests-red-31-of-33.png` | Error-message tests failing before the fix |
-| `02-tests-green-33-of-33.png` | All 33 tests passing after the fix |
-| `03-ma01-delay-in-progress.png` | Loading state, disabled buttons, dropdown open |
-| `04-ma01-delay-succeeded.png` | Delay test completed with 5 records |
-| `05-ma01-normal-refresh.png` | Normal refresh with the delay option cleared |
-| `06-ma01-service-unavailable.png` | Friendly failure with saved records still shown |
-| `07-ma02-publish-files.png` | Publish output and required files |
-| `08-ma02-runtime-bundled.png` | `includedFrameworks` match |
-| `09-ma02-published-refresh.png` | Refresh from the published exe |
+| `G1_baseline-commit-4186e77_pushed.png` | Starting project committed and pushed |
+| `G2_before-baseline_only-source-files-staged.png` | Only source files staged (no bin/obj) |
+| `G3_tests-committed-first-1fc470a_while-red.png` | Tests committed while still failing |
+| `G4_unique-index-present-in-ShipmentDb.png` | Unique index in the database code |
+| `G5_commit-message-relabeled-8483a5d.png` | Commit message correction |
+
+**MA-02 (published release):**
+
+| File | Shows |
+|---|---|
+| `09-ma02-published-refresh.png` | Refresh from the published exe, 5 records |
 | `10-ma02-csv-export.png` | Exported CSV opened in Notepad |
 | `11-ma02-config-br002.png` | Branch read from `appsettings.json` |
 | `12-ma02-process-path.png` | Process path inside `publish\win-x64` |
 
 ## 5. Incomplete work and known issues
+
+- **Some screenshots not included.** The MA-01 screenshots and the red/green runs for TC-06 to TC-08 and the error-message tests were taken but are not in `docs/evidence`. Their results are written out in sections 2 and 3.
 
 - **Clean-machine test not performed.** No Windows x64 PC without .NET was available. The build is self-contained (`includedFrameworks` is present and `coreclr.dll` plus the native SQLite and graphics libraries are in the publish folder), so it should not need .NET installed, but this was not confirmed on such a machine.
 - **Package advisory warning.** Restore reports `NU1903` for `Tmds.DBus.Protocol` 0.20.0 (advisory GHSA-xrw6-gwf8-vvr9). It is pulled in by a dependency rather than referenced directly and was not updated in this activity. It does not affect the test results.
